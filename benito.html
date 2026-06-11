@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vriendenpunten Scorekaart – Officieel beheerd door Benito</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #ffffff;
+      --color-bg-secondary: #f5f5f3;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #6b6b68;
+      --color-border: rgba(0,0,0,0.12);
+      --color-border-hover: rgba(0,0,0,0.25);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --green: #0F6E56;
+      --red: #A32D2D;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg: #1e1e1c;
+        --color-bg-secondary: #2a2a28;
+        --color-text-primary: #f0efea;
+        --color-text-secondary: #a0a09a;
+        --color-border: rgba(255,255,255,0.12);
+        --color-border-hover: rgba(255,255,255,0.25);
+        --green: #5DCAA5;
+        --red: #F09595;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--color-bg-secondary);
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+      color: var(--color-text-primary);
+    }
+
+    .card {
+      background: var(--color-bg);
+      border: 0.5px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+
+    .header {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+    }
+
+    .avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--color-bg-secondary);
+      border: 2px solid var(--color-border-hover);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 0.75rem;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+
+    .benito-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--color-bg-secondary);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 6px;
+    }
+
+    .score-display {
+      text-align: center;
+      padding: 1.5rem 1rem;
+    }
+
+    .score-number {
+      font-size: 72px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--color-text-primary);
+      transition: all 0.3s;
+    }
+
+    .score-label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .meter-wrap { padding: 0 1.5rem 1rem; }
+
+    .meter-bg {
+      height: 12px;
+      background: var(--color-bg-secondary);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 0.5px solid var(--color-border);
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s cubic-bezier(.4,0,.2,1), background 0.5s;
+    }
+
+    .tier-label {
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      margin-top: 8px;
+      transition: color 0.3s;
+    }
+
+    .divider {
+      border: none;
+      border-top: 0.5px solid var(--color-border);
+      margin: 0 1.25rem;
+    }
+
+    .section-hint {
+      padding: 0.75rem 1.25rem 0.5rem;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      text-align: center;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0.5rem 1.25rem 1rem;
+    }
+
+    .action-btn {
+      background: var(--color-bg);
+      border: 0.5px solid var(--color-border-hover);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+      color: var(--color-text-primary);
+    }
+
+    .action-btn:hover { background: var(--color-bg-secondary); }
+    .action-btn:active { transform: scale(0.97); }
+
+    .btn-icon { font-size: 20px; }
+    .btn-label { font-size: 12px; color: var(--color-text-secondary); text-align: center; line-height: 1.3; }
+    .btn-pts { font-size: 13px; font-weight: 500; }
+
+    .history-section {
+      padding: 0.75rem 1.25rem 1.25rem;
+    }
+
+    .history-title {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 5px 0;
+      border-bottom: 0.5px solid var(--color-border);
+    }
+
+    .history-item:last-child { border-bottom: none; }
+
+    .history-empty {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .reset-btn {
+      display: block;
+      margin: 0.5rem auto 0;
+      background: none;
+      border: 0.5px solid var(--color-border-hover);
+      border-radius: var(--radius-md);
+      padding: 6px 18px;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .reset-btn:hover { background: var(--color-bg-secondary); }
+
+    .footer-space { height: 1rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--color-bg);
+      border: 0.5px solid var(--color-border-hover);
+      border-radius: var(--radius-lg);
+      padding: 8px 18px;
+      font-size: 13px;
+      color: var(--color-text-primary);
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 99;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" role="main">
+  <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Vriendenpunten Scorekaart – officieel beheerd door Benito</h1>
+
+  <div class="header">
+    <div class="avatar" aria-hidden="true">👨‍💻</div>
+    <div class="title">Vriendenpunten Scorekaart</div>
+    <div class="benito-badge">
+      <i class="ti ti-shield-check" aria-hidden="true"></i>
+      Officieel beheerd door Benito
+    </div>
+  </div>
+
+  <div class="score-display">
+    <div class="score-number" id="scoreNum">0</div>
+    <div class="score-label">vriendenpunten</div>
+  </div>
+
+  <div class="meter-wrap">
+    <div class="meter-bg">
+      <div class="meter-fill" id="meterFill" style="width:0%; background:#888;"></div>
+    </div>
+    <div class="tier-label" id="tierLabel">🚶 Toevallige Bureaubuurman</div>
+  </div>
+
+  <hr class="divider" style="margin-bottom:0;" />
+
+  <div class="section-hint">Benito, wat deed je collega vandaag?</div>
+
+  <div class="actions-grid" id="actionsGrid"></div>
+
+  <hr class="divider" />
+
+  <div class="history-section">
+    <div class="history-title">
+      <i class="ti ti-history" aria-hidden="true" style="font-size:14px; vertical-align:-2px;"></i>
+      Logboek
+    </div>
+    <div class="history-list" id="historyList">
+      <div class="history-empty">Nog geen activiteit gelogd.</div>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">
+    <i class="ti ti-refresh" aria-hidden="true" style="font-size:13px; vertical-align:-1px;"></i>
+    Reset vriendschapsstatus
+  </button>
+
+  <div class="footer-space"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const ACTIONS = [
+    { emoji: "☕", label: "Koffie aangeboden",        pts: 10,  msg: "☕ Koffie = instant vriendschap" },
+    { emoji: "🍫", label: "Snack gedeeld",             pts: 15,  msg: "🍫 De weg naar het hart..." },
+    { emoji: "😂", label: "Goede grap gemaakt",        pts: 8,   msg: "😂 Ha. Ha. Ha." },
+    { emoji: "💩", label: "Slechte grap gemaakt",      pts: -5,  msg: "💩 Dat was niet grappig" },
+    { emoji: "🎧", label: "Muziek te hard",             pts: -8,  msg: "🎧 Benito heeft een koptelefoon nodig" },
+    { emoji: "🤝", label: "Hulp aangeboden",            pts: 20,  msg: "🤝 Teamspeler van het jaar!" },
+    { emoji: "🫗", label: "Koffie gemorst",             pts: -10, msg: "🫗 Serieus?!" },
+    { emoji: "👋", label: "Goedemorgen gezegd",         pts: 5,   msg: "👋 Basale menselijkheid ✓" },
+    { emoji: "📢", label: "Te luid op bellen",          pts: -12, msg: "📢 WE KUNNEN JE HOREN" },
+    { emoji: "🧹", label: "Bureau opgeruimd",           pts: 7,   msg: "🧹 Netjes! (echt verrast)" },
+    { emoji: "🍕", label: "Lunch gedeeld",              pts: 25,  msg: "🍕 Ware vriendschap bestaat!" },
+    { emoji: "🐟", label: "Vis opgewarmd in magnetron", pts: -30, msg: "🐟 WAAROM. WAAROM DOU DAT." },
+  ];
+
+  const TIERS = [
+    { min: -999, max: 0,    label: "💀 Persona Non Grata",       color: "#E24B4A" },
+    { min: 1,    max: 20,   label: "🚶 Toevallige Bureaubuurman", color: "#888780" },
+    { min: 21,   max: 50,   label: "🙂 Collega (officieel)",      color: "#BA7517" },
+    { min: 51,   max: 90,   label: "😎 Lunch-matje",              color: "#185FA5" },
+    { min: 91,   max: 130,  label: "🤜 Vaste Bondgenoot",         color: "#0F6E56" },
+    { min: 131,  max: 9999, label: "🏆 BESTE VRIEND OOIT",        color: "#7F77DD" },
+  ];
+
+  let score = 0;
+  let history = [];
+
+  function getTier(s) {
+    return TIERS.find(t => s >= t.min && s <= t.max) || TIERS[1];
+  }
+
+  function getMeterPct(s) {
+    const clamped = Math.max(-60, Math.min(160, s));
+    return Math.round(((clamped + 60) / 220) * 100);
+  }
+
+  function updateDisplay() {
+    document.getElementById('scoreNum').textContent = score;
+    const tier = getTier(score);
+    const fill = document.getElementById('meterFill');
+    fill.style.width = getMeterPct(score) + '%';
+    fill.style.background = tier.color;
+    const lbl = document.getElementById('tierLabel');
+    lbl.textContent = tier.label;
+    lbl.style.color = tier.color;
+  }
+
+  function addPoints(action) {
+    score += action.pts;
+    const now = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    history.unshift({ label: action.emoji + ' ' + action.label, pts: action.pts, time: now });
+    if (history.length > 20) history.pop();
+    updateDisplay();
+    renderHistory();
+    showToast(action.msg + '  ' + (action.pts > 0 ? '+' : '') + action.pts + ' pt');
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">Nog geen activiteit gelogd.</div>';
+      return;
+    }
+    list.innerHTML = history.map(h => {
+      const color = h.pts > 0 ? 'var(--green)' : 'var(--red)';
+      return `<div class="history-item">
+        <span style="color:var(--color-text-secondary); min-width:36px;">${h.time}</span>
+        <span style="flex:1; margin:0 8px;">${h.label}</span>
+        <span style="font-weight:500; color:${color};">${h.pts > 0 ? '+' : ''}${h.pts}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function resetAll() {
+    score = 0;
+    history = [];
+    updateDisplay();
+    renderHistory();
+    showToast('🔄 Vriendschapsmeter gereset. Verse start!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function buildGrid() {
+    const grid = document.getElementById('actionsGrid');
+    grid.innerHTML = ACTIONS.map((a, i) => `
+      <button class="action-btn" onclick="addPoints(ACTIONS[${i}])">
+        <span class="btn-icon" aria-hidden="true">${a.emoji}</span>
+        <span class="btn-label">${a.label}</span>
+        <span class="btn-pts" style="color:${a.pts > 0 ? 'var(--green)' : 'var(--red)'}">
+          ${a.pts > 0 ? '+' : ''}${a.pts} pt
+        </span>
+      </button>
+    `).join('');
+  }
+
+  buildGrid();
+  updateDisplay();
+</script>
+</body>
+</html>
