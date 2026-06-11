@@ -1,0 +1,2 @@
+# vriendenpunten
+wij worden vrienden
